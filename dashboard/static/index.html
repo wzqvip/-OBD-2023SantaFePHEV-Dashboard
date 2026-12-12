@@ -31,12 +31,12 @@
     <div class="meter" id="m-eng-load">
       <div class="lbl">负载率 <small>%</small></div>
       <div class="bar"><div class="zones"></div><div class="fill"></div></div>
-      <div class="val">--</div>
+      <div class="val" data-u="%">--</div>
     </div>
     <div class="meter" id="m-eng-kw">
       <div class="lbl">发动机功率 <small>kW</small></div>
       <div class="bar"><div class="zones"></div><div class="fill"></div></div>
-      <div class="val">--</div>
+      <div class="val" data-u="kW">--</div>
     </div>
     <div class="chips">
       <span class="chip" id="c-gear">挡位 --</span>
@@ -52,9 +52,9 @@
       <div class="val">--</div>
     </div>
     <div class="meter center" id="m-mot-kw">
-      <div class="lbl">电机功率 <small>kW ≈</small></div>
+      <div class="lbl">电机功率 <small>≈电池</small></div>
       <div class="bar"><div class="zones"></div><div class="fill"></div><div class="zero"></div></div>
-      <div class="val">--</div>
+      <div class="val" data-u="kW">--</div>
     </div>
     <div class="chips">
       <span class="chip" id="c-mode">--</span>
@@ -66,16 +66,16 @@
   <section class="panel right">
     <div class="grp-title">瞬时</div>
     <div class="row2">
-      <div class="kv big"><span class="k">油耗</span><span class="v" id="v-inst-mpg">--</span><span class="u">mpg</span></div>
-      <div class="kv big"><span class="k">油流量</span><span class="v" id="v-gph">--</span><span class="u">gal/h</span></div>
-      <div class="kv big"><span class="k">电耗</span><span class="v" id="v-inst-mikwh">--</span><span class="u">mi/kWh</span></div>
-      <div class="kv big"><span class="k">电功率</span><span class="v" id="v-inst-kw">--</span><span class="u">kW</span></div>
+      <div class="kv big"><span class="k">油耗</span><span class="v" id="v-inst-mpg">--</span><span class="u">mpg</span><div class="vbar" id="vb-inst-mpg"><div class="vfill"></div></div></div>
+      <div class="kv big"><span class="k">油流量</span><span class="v" id="v-gph">--</span><span class="u">gal/h</span><div class="vbar" id="vb-gph"><div class="vfill"></div></div></div>
+      <div class="kv big"><span class="k">电耗</span><span class="v" id="v-inst-mikwh">--</span><span class="u">mi/kWh</span><div class="vbar" id="vb-inst-mikwh"><div class="vfill"></div></div></div>
+      <div class="kv big"><span class="k">电功率</span><span class="v" id="v-inst-kw">--</span><span class="u">kW</span><div class="vbar center" id="vb-inst-kw"><div class="vfill"></div><div class="vzero"></div></div></div>
     </div>
     <div class="grp-title">平均</div>
     <table class="avg">
       <tr><th></th><th>30 秒</th><th>5 分钟</th><th>本次</th></tr>
-      <tr><td>油耗 <small>mpg</small></td><td id="a-mpg-30s">--</td><td id="a-mpg-5min">--</td><td id="a-mpg-trip">--</td></tr>
-      <tr><td>电耗 <small>mi/kWh</small></td><td id="a-mikwh-30s">--</td><td id="a-mikwh-5min">--</td><td id="a-mikwh-trip">--</td></tr>
+      <tr><td>油耗 <small>mpg</small></td><td id="a-mpg-30s" data-u="mpg">--</td><td id="a-mpg-5min" data-u="mpg">--</td><td id="a-mpg-trip" data-u="mpg">--</td></tr>
+      <tr><td>电耗 <small>mi/kWh</small></td><td id="a-mikwh-30s" data-u="mi/kWh">--</td><td id="a-mikwh-5min" data-u="mi/kWh">--</td><td id="a-mikwh-trip" data-u="mi/kWh">--</td></tr>
     </table>
     <div class="trip">
       <span>本次 <b id="t-mi">--</b> mi</span>

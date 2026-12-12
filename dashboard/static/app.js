@@ -13,6 +13,25 @@ const BARS = {
   "m-mot-kw": { min: -70, max: 70, ticks: 10, center: true, marks: [35],
     zones: [["low", -70, -35], ["yellow", -35, -25], ["eco", -25, -10], ["eco", 10, 35], ["orange", 35, 45], ["red", 45, 70]] },
 };
+// vertical mini bars: range + zones
+const VBARS = {
+  "vb-inst-mpg": { min: 0, max: 30, zones: [["red", 0, 10], ["orange", 10, 18], ["yellow", 18, 25], ["eco", 25, 1e9]] },
+  "vb-gph": { min: 0, max: 4, zones: [["eco", 0, 1], ["yellow", 1, 2], ["orange", 2, 3], ["red", 3, 1e9]] },
+  "vb-inst-mikwh": { min: 0, max: 8, zones: [["red", 0, 1.5], ["orange", 1.5, 2.5], ["yellow", 2.5, 4], ["eco", 4, 1e9]] },
+  "vb-inst-kw": { min: -70, max: 70, center: true,
+    zones: [["low", -1e9, -35], ["yellow", -35, -25], ["eco", -25, -10], ["eco", 10, 35], ["orange", 35, 45], ["red", 45, 1e9]] },
+};
+function setVbar(id, v, override) {
+  const cfg = VBARS[id], f = $(id).querySelector(".vfill");
+  if (override) { f.style.bottom = "0"; f.style.height = "100%"; f.style.background = override; return; }
+  if (v == null || isNaN(v)) { f.style.height = "0"; return; }
+  const c = Math.max(cfg.min, Math.min(cfg.max, v)), pct = (x) => (x - cfg.min) / (cfg.max - cfg.min) * 100;
+  let color = cfg.center ? (v < 0 ? "var(--teal)" : "var(--blue)") : "var(--blue)";
+  for (const [cls, a, b] of cfg.zones) if (v >= a && v < b) color = ZCOLOR[cls];
+  f.style.background = color;
+  if (cfg.center) { const z = pct(0), p = pct(c); f.style.bottom = Math.min(z, p) + "%"; f.style.height = Math.abs(p - z) + "%"; }
+  else { f.style.bottom = "0"; f.style.height = pct(c) + "%"; }
+}
 const ZCOLOR = { eco: "var(--green)", warn: "var(--amber)", red: "var(--red)", low: "var(--blue)", yellow: "var(--yellow)", orange: "var(--orange)" };
 const STALE_S = 6;
 
@@ -50,6 +69,7 @@ function setBar(id, value, text, stale) {
   const fill = el.querySelector(".fill"), val = el.querySelector(".val");
   val.textContent = text;
   val.classList.toggle("stale", !!stale);
+  val.classList.toggle("nu", !/^[-+]?\d/.test(text));
   if (value == null || isNaN(value)) { fill.style.width = "0"; return; }
   const v = Math.max(cfg.min, Math.min(cfg.max, value));
   const pct = (x) => ((x - cfg.min) / (cfg.max - cfg.min)) * 100;
@@ -87,6 +107,7 @@ function put(id, text, stale, extraClass) {
   if (!el) return;
   el.textContent = text;
   el.classList.toggle("stale", !!stale);
+  el.classList.toggle("nu", !/^[-+]?\d/.test(text));
   el.classList.remove("regen", "ev", "z-eco", "z-warn", "z-red");
   if (extraClass) el.classList.add(extraClass);
 }
@@ -125,6 +146,10 @@ function renderDrive() {
   if (m.batt_kw != null && m.batt_kw < -0.5) put("v-inst-mikwh", "回收", stBms, "regen");
   else put("v-inst-mikwh", m.inst_mi_kwh == null ? "--" : m.inst_mi_kwh > 20 ? "20+" : fmt(m.inst_mi_kwh, 1), stBms);
   put("v-inst-kw", fmt(m.batt_kw, 1), stBms, m.batt_kw < 0 ? "regen" : null);
+  if (m.engine_on === false) setVbar("vb-inst-mpg", null, "var(--teal)"); else setVbar("vb-inst-mpg", m.inst_mpg);
+  setVbar("vb-gph", m.fuel_gph);
+  if (m.batt_kw != null && m.batt_kw < -0.5) setVbar("vb-inst-mikwh", null, "var(--green)"); else setVbar("vb-inst-mikwh", m.inst_mi_kwh);
+  setVbar("vb-inst-kw", m.batt_kw);
 
   for (const w of ["30s", "5min"]) {
     const mpg = m["avg_mpg_" + w];
