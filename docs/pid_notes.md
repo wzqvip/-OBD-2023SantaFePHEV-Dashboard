@@ -68,3 +68,13 @@ Only 11-bit ECUs 7E0–7E7 answer at all (address sweep 700–7FF, 29-bit and 25
 | 7E7 | ? | none |
 
 Next: diff these against the drive log to find motor / engine / gear fields.
+
+## HCU 7E2 / MCU 7E3 – locked (2026-12-12)
+Extended scan F400-F4FF, 0000-00FF, 0300-0FFF, 1000-10FF, 2000-20FF: every DID → 7F 22 31.
+Extended session (10 03 → 50 03 OK) changes nothing; KWP 21xx not supported; F190 → 7F 22 12.
+Data probably needs SecurityAccess (0x27) – not attempted.
+
+Plan instead (Santa Fe PHEV = TMED: motor sits between engine clutch and 6AT input):
+* **Motor RPM ≈ transmission input speed** → TCM 7E1 01A0/01A1 (Car Scanner's "torque converter speed"); verify on the drive.
+* **Motor power ≈ HV battery power** (BMS V × I) minus ~0.3–5 kW aux/A-C; good enough for a gauge.
+* **Engine RPM** from 010C; engine running = 010C > 0.
