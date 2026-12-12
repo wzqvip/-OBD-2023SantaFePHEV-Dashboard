@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0f14">
+<title>Santa Fe PHEV 仪表</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <nav>
+    <button data-page="drive" class="on">驾驶</button>
+    <button data-page="battery">电池</button>
+    <button data-page="vehicle">车辆</button>
+  </nav>
+  <div class="status"><span id="dot"></span><span id="src"></span></div>
+  <button id="fs" title="全屏">⛶</button>
+</header>
+
+<!-- ======================= DRIVE ======================= -->
+<main id="page-drive" class="page on">
+  <section class="panel left">
+    <div class="meter" id="m-eng-rpm">
+      <div class="lbl">发动机 <small>rpm</small></div>
+      <div class="bar"><div class="zones"></div><div class="fill"></div></div>
+      <div class="val">--</div>
+    </div>
+    <div class="meter" id="m-eng-load">
+      <div class="lbl">负载率 <small>%</small></div>
+      <div class="bar"><div class="zones"></div><div class="fill"></div></div>
+      <div class="val">--</div>
+    </div>
+    <div class="meter" id="m-eng-kw">
+      <div class="lbl">发动机功率 <small>kW</small></div>
+      <div class="bar"><div class="zones"></div><div class="fill"></div></div>
+      <div class="val">--</div>
+    </div>
+    <div class="chips">
+      <span class="chip" id="c-gear">挡位 --</span>
+      <span class="chip" id="c-clutch">离合器 --</span>
+      <span class="chip" id="c-torque">扭矩 --</span>
+      <span class="chip" id="c-boost">增压 --</span>
+      <span class="chip" id="c-lambda">λ --</span>
+    </div>
+    <div class="sep"></div>
+    <div class="meter" id="m-mot-rpm">
+      <div class="lbl">电机 <small>rpm</small></div>
+      <div class="bar"><div class="zones"></div><div class="fill"></div></div>
+      <div class="val">--</div>
+    </div>
+    <div class="meter center" id="m-mot-kw">
+      <div class="lbl">电机功率 <small>kW ≈</small></div>
+      <div class="bar"><div class="zones"></div><div class="fill"></div><div class="zero"></div></div>
+      <div class="val">--</div>
+    </div>
+    <div class="chips">
+      <span class="chip" id="c-mode">--</span>
+      <span class="chip" id="c-gen">发电 --</span>
+      <span class="chip" id="c-sweet">高效发电区</span>
+    </div>
+  </section>
+
+  <section class="panel right">
+    <div class="grp-title">瞬时</div>
+    <div class="row2">
+      <div class="kv big"><span class="k">油耗</span><span class="v" id="v-inst-mpg">--</span><span class="u">mpg</span></div>
+      <div class="kv big"><span class="k">油流量</span><span class="v" id="v-gph">--</span><span class="u">gal/h</span></div>
+      <div class="kv big"><span class="k">电耗</span><span class="v" id="v-inst-mikwh">--</span><span class="u">mi/kWh</span></div>
+      <div class="kv big"><span class="k">电功率</span><span class="v" id="v-inst-kw">--</span><span class="u">kW</span></div>
+    </div>
+    <div class="grp-title">平均</div>
+    <table class="avg">
+      <tr><th></th><th>30 秒</th><th>5 分钟</th><th>本次</th></tr>
+      <tr><td>油耗 <small>mpg</small></td><td id="a-mpg-30s">--</td><td id="a-mpg-5min">--</td><td id="a-mpg-trip">--</td></tr>
+      <tr><td>电耗 <small>mi/kWh</small></td><td id="a-mikwh-30s">--</td><td id="a-mikwh-5min">--</td><td id="a-mikwh-trip">--</td></tr>
+    </table>
+    <div class="trip">
+      <span>本次 <b id="t-mi">--</b> mi</span>
+      <span>纯电 <b id="t-ev">--</b>%</span>
+      <span>用油 <b id="t-gal">--</b> gal</span>
+      <span>用电 <b id="t-kwh">--</b> kWh</span>
+      <span>回收 <b id="t-regen">--</b> kWh</span>
+      <span><b id="t-min">--</b> min</span>
+      <button id="reset-trip">清零</button>
+    </div>
+  </section>
+
+  <section class="strip batt">
+    <div class="kv"><span class="k">汽油</span><span class="v" id="s-fuel">--</span><span class="u">%</span></div>
+    <div class="kv"><span class="k">电量</span><span class="v" id="s-soc">--</span><span class="u">%</span></div>
+    <div class="kv"><span class="k">电压</span><span class="v" id="s-v">--</span><span class="u">V</span></div>
+    <div class="kv"><span class="k">电流</span><span class="v" id="s-a">--</span><span class="u">A</span></div>
+    <div class="kv"><span class="k">剩余</span><span class="v" id="s-kwh">--</span><span class="u">kWh</span></div>
+    <div class="kv"><span class="k">压差</span><span class="v" id="s-delta">--</span><span class="u">mV</span></div>
+  </section>
+  <section class="strip temps">
+    <div class="kv"><span class="k">冷却液</span><span class="v" id="t-cool">--</span><span class="u">°C</span></div>
+    <div class="kv"><span class="k">变速箱油</span><span class="v" id="t-atf">--</span><span class="u">°C</span></div>
+    <div class="kv"><span class="k">进气</span><span class="v" id="t-iat">--</span><span class="u">°C</span></div>
+    <div class="kv"><span class="k">电池</span><span class="v" id="t-batt">--</span><span class="u">°C</span></div>
+    <div class="kv"><span class="k">电池进风</span><span class="v" id="t-inlet">--</span><span class="u">°C</span></div>
+    <div class="kv"><span class="k">催化器</span><span class="v" id="t-cat">--</span><span class="u">°C</span></div>
+    <div class="kv"><span class="k">环境</span><span class="v" id="t-amb">--</span><span class="u">°C</span></div>
+    <div class="kv"><span class="k">12V</span><span class="v" id="t-12v">--</span><span class="u">V</span></div>
+  </section>
+</main>
+
+<!-- ======================= BATTERY ======================= -->
+<main id="page-battery" class="page">
+  <section class="tiles">
+    <div class="tile"><div class="k">电量 SOC</div><div class="v" id="b-soc">--</div><div class="s" id="b-soc2"></div></div>
+    <div class="tile"><div class="k">健康度 SOH</div><div class="v" id="b-soh">--</div><div class="s">%</div></div>
+    <div class="tile"><div class="k">电压</div><div class="v" id="b-v">--</div><div class="s">V</div></div>
+    <div class="tile"><div class="k">电流</div><div class="v" id="b-a">--</div><div class="s">A（+放电）</div></div>
+    <div class="tile"><div class="k">功率</div><div class="v" id="b-kw">--</div><div class="s">kW</div></div>
+    <div class="tile"><div class="k">剩余能量</div><div class="v" id="b-kwh">--</div><div class="s">kWh（估算）</div></div>
+    <div class="tile"><div class="k">最高电芯</div><div class="v" id="b-cmax">--</div><div class="s" id="b-cmaxn"></div></div>
+    <div class="tile"><div class="k">最低电芯</div><div class="v" id="b-cmin">--</div><div class="s" id="b-cminn"></div></div>
+    <div class="tile"><div class="k">压差</div><div class="v" id="b-delta">--</div><div class="s">mV</div></div>
+    <div class="tile"><div class="k">温度 高/低</div><div class="v" id="b-t">--</div><div class="s" id="b-mods"></div></div>
+    <div class="tile"><div class="k">进风温度</div><div class="v" id="b-inlet">--</div><div class="s">°C</div></div>
+    <div class="tile"><div class="k">12V</div><div class="v" id="b-aux">--</div><div class="s">V</div></div>
+  </section>
+  <section class="panel cells">
+    <div class="grp-title">电芯电压（96 节）<small id="cells-info"></small></div>
+    <div id="cellchart"></div>
+  </section>
+  <section class="strip life">
+    <div class="kv"><span class="k">累计充电</span><span class="v" id="l-chg">--</span><span class="u">kWh</span></div>
+    <div class="kv"><span class="k">累计放电</span><span class="v" id="l-dis">--</span><span class="u">kWh</span></div>
+    <div class="kv"><span class="k">交流充电</span><span class="v" id="l-ac">--</span><span class="u">kWh</span></div>
+    <div class="kv"><span class="k">充电次数</span><span class="v" id="l-cnt">--</span><span class="u"></span></div>
+    <div class="kv"><span class="k">运行时间</span><span class="v" id="l-h">--</span><span class="u">h</span></div>
+    <div class="kv"><span class="k">可充/可放*</span><span class="v" id="l-lim">--</span><span class="u">kW</span></div>
+  </section>
+</main>
+
+<!-- ======================= VEHICLE ======================= -->
+<main id="page-vehicle" class="page">
+  <section class="panel">
+    <div class="grp-title">温度</div>
+    <div class="grid kvs" id="veh-temps"></div>
+  </section>
+  <section class="panel">
+    <div class="grp-title">轮速 <small>km/h</small></div>
+    <div class="car">
+      <div class="w fl" id="w-fl">--</div><div class="w fr" id="w-fr">--</div>
+      <div class="body">胎压需 comma（v2）</div>
+      <div class="w rl" id="w-rl">--</div><div class="w rr" id="w-rr">--</div>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="grp-title">发动机 / 电气</div>
+    <div class="grid kvs" id="veh-misc"></div>
+  </section>
+</main>
+
+<footer id="note">绿=高效 黄=过渡 红=低效/受限（区间为经验估计，非官方）· 电机功率≈电池功率 · 白虚线 35 kW=纯电参考线 · 发电来源为推断</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
