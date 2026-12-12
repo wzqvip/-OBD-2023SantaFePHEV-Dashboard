@@ -3,15 +3,15 @@
 // Engine G1.6 T-GDi: 132 kW @ 5500 rpm, 265 Nm @ 1500-4500 rpm. Zones are rule-of-thumb estimates.
 const BARS = {
   "m-eng-rpm": { min: 0, max: 7000, ticks: 1000, marks: [6000],
-    zones: [["red", 800, 1500], ["warn", 1500, 2000], ["eco", 2000, 2800], ["warn", 2800, 3800], ["red", 3800, 7000]] },
+    zones: [["low", 800, 1500], ["yellow", 1500, 2000], ["eco", 2000, 2800], ["orange", 2800, 3800], ["red", 3800, 7000]] },
   "m-eng-load": { min: 0, max: 100, ticks: 10,
     zones: [["low", 0, 45], ["yellow", 45, 70], ["eco", 70, 85], ["orange", 85, 90], ["red", 90, 100]] },
   "m-eng-kw": { min: 0, max: 140, ticks: 20, marks: [132],
-    zones: [["red", 0, 15], ["warn", 15, 30], ["eco", 30, 45], ["warn", 45, 65], ["red", 65, 140]] },
+    zones: [["low", 0, 15], ["yellow", 15, 30], ["eco", 30, 45], ["orange", 45, 65], ["red", 65, 140]] },
   "m-mot-rpm": { min: 0, max: 7000, ticks: 1000,
-    zones: [["red", 0, 800], ["warn", 800, 1500], ["eco", 1500, 4500], ["warn", 4500, 6000], ["red", 6000, 7000]] },
+    zones: [["low", 0, 800], ["yellow", 800, 1500], ["eco", 1500, 4500], ["orange", 4500, 6000], ["red", 6000, 7000]] },
   "m-mot-kw": { min: -70, max: 70, ticks: 10, center: true, marks: [35],
-    zones: [["red", -70, -35], ["warn", -35, -25], ["eco", -25, -10], ["eco", 10, 35], ["warn", 35, 45], ["red", 45, 70]] },
+    zones: [["low", -70, -35], ["yellow", -35, -25], ["eco", -25, -10], ["eco", 10, 35], ["orange", 35, 45], ["red", 45, 70]] },
 };
 const ZCOLOR = { eco: "var(--green)", warn: "var(--amber)", red: "var(--red)", low: "var(--blue)", yellow: "var(--yellow)", orange: "var(--orange)" };
 const STALE_S = 6;
