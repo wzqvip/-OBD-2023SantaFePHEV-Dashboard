@@ -112,3 +112,31 @@ Brake decel is -aEgo minus the modelled drag (m=2150 kg, CdA 0.95, Crr 0.012); r
 - The regen ceiling seen during braking was **~34 kW battery-side (~43 kW at the wheel)**, at 40-60 km/h. Regen-only decel was smaller at high speed: 0.07-0.09 g above 60 km/h, because the power limit applies.
 - Below ~10 km/h hydraulic takes over: regen fades, and pressure holds the car at the end of a stop.
 - Caveats: OBD BMS power is only sampled every ~2 s and interpolated, and road grade is ignored.
+
+## 2026-12-12 afternoon: Car Scanner capture, DTC scan, HCU/MCU are readable
+
+**Correction:** HCU 7E2 and MCU 7E3 are *not* locked.
+- They answer E0xx DIDs.
+- Earlier scans missed them for two reasons. (a) This WiFi ELM327 clone delivers only ~9 ISO-TP frames (~62 bytes) of a long reply and then stalls without a prompt, so long replies parsed as "no response". (b) The first E0xx scan ran just after the car was switched off.
+- Fixes: `elm.parse_isotp(..., partial=True)` returns a `TruncatedPayload` (`.total` = announced length), and `ELM.cmd` kicks a stalled adapter back to the prompt.
+- What does not work on this clone: custom flow control (`ATFCSD/ATFCSM1`) does not help, and raw mode (`ATCAF0`) doesn't work at all.
+- A better adapter (OBDLink MX+/CX, vLinker MC+) would be needed for full long DIDs.
+
+Positive DIDs found so far (READY), with full length in brackets where truncated:
+- 7E3 MCU: E001, E002 [203], E003, E005, E007, E010, E012, E016, E019, E0F2. All 203 bytes, truncated to 55-62.
+- 7E2 HCU: E003 [72], E004 (41, full), E0F2 [88].
+- 7E0 ECM: E000 [119], E001 [95], E002, E00A, E00D [66], E02A, E042-E0D4 (77 each, also readable in READY with the engine off), E0F2 [100].
+  - 5 ECM DIDs answered 7F 22 78 (responsePending); re-read them with a longer wait.
+- 7E7: C101 (42), C102 (26), C103 (26).
+  - **C101 data bytes 11-14 (b[14..17]) = wheel speeds FL/FR/RL/RR in km/h** (OBDb definition). Verified against comma vEgo: 98/74/24 vs 96.9/75.2/22.8.
+- OBDb's HEV offsets for 7E2 E003 (clutch pressure at bix 288/328) and E004 (12V SOC at bix 152) do **not** fit the PHEV: they read 0 bar with the clutch closed, and 121%. These need a correlation log.
+
+Car Scanner capture (proxy: phone on laptop USB tether → laptop:35000 → adapter; WiFi client isolation on the adapter AP blocks phone↔laptop over WIFI_OBDII). Raw log: `tools/logs/carscanner_capture_raw.txt`, which contains the VIN, so keep it private.
+- In READY, Car Scanner also gets NO DATA from every body/chassis module: 7A0 TPMS C00B-C00F, 740 4WD, 7B3 HVAC, 7C6 cluster.
+- Its DTC scan probed 37 addresses with `10 03`: 723 725 73E 740 744 751 752 755 757 760 770 771 776 777 780 783 791 793 794 796 7A0-7A7 7B1 7E0-7E7. **Only 7E0-7E7 answer.** Conclusion: on this car the OBD port reaches only the powertrain. TPMS, doors and ABS come from comma CAN.
+- DTCs:
+  - 7E0 P043E-00, status 0x60: EVAP reference orifice low flow. Not confirmed; mode 03/07 report none.
+  - 7E7 C1638-08 and C16B8-08, status 0x08 confirmed: bus signal/message failures. Possibly related to comma harness message interception (unverified).
+  - All other ECUs: none.
+
+Brake blending, second drive (segments 125-132): consistent with the first drive. 0.10-0.15 g had pressure in 19% of samples; 0.20-0.25 g 75%; above 0.25 g 100%.
