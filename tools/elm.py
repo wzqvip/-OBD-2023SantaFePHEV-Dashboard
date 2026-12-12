@@ -39,6 +39,14 @@ class ELM:
             buf += d
             if b">" in buf:
                 break
+        if b">" not in buf:
+            # adapter stalled mid-response (long multi-frame): kick it back to the prompt
+            try:
+                self.s.sendall(b"\r")
+                time.sleep(0.5)
+            except OSError:
+                pass
+            self._drain()
         txt = buf.split(b">")[0].decode(errors="ignore").strip()
         lines = [l.strip() for l in txt.replace("\r", "\n").split("\n") if l.strip()]
         if lines and lines[0].replace(" ", "") == c.replace(" ", ""):
@@ -60,14 +68,15 @@ class ELM:
         self.header = tx
         self.rx = rx
 
-    def query(self, tx, req):
-        """Send request to ECU `tx`, return payload bytes (incl. positive response SID) or None."""
+    def query(self, tx, req, partial=False):
+        """Send request to ECU `tx`, return payload bytes (incl. positive response SID) or None.
+        partial=True returns a TruncatedPayload when the adapter drops the tail of a long response."""
         self.set_header(tx)
         lines = self.cmd(req)
-        return parse_isotp(lines, self.rx)
+        return parse_isotp(lines, self.rx, partial)
 
 
-def parse_isotp(lines, rx):
+def parse_isotp(lines, rx, partial=False):
     """Parse ATH1/ATS0 output lines like '7EC1026620101...' into the ISO-TP payload from `rx`."""
     frames = [bytes.fromhex(l[3:]) for l in lines
               if re.fullmatch(r"[0-9A-F]{3}([0-9A-F]{2})+", l) and l[:3] == rx]
@@ -85,4 +94,15 @@ def parse_isotp(lines, rx):
         if f[0] >> 4 == 2 and (f[0] & 0xF) == seq & 0xF:
             data += f[1:]
             seq += 1
-    return data[:total] if len(data) >= total else None
+    if len(data) >= total:
+        return data[:total]
+    # cheap ELM clones stop after ~9 frames (~62 bytes): optionally keep what arrived
+    return TruncatedPayload(data, total) if partial else None
+
+
+class TruncatedPayload(bytes):
+    """Payload cut short by the adapter; .total is the length the ECU announced."""
+    def __new__(cls, data, total):
+        o = super().__new__(cls, data)
+        o.total = total
+        return o

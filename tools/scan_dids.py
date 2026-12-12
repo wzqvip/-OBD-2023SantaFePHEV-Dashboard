@@ -26,7 +26,7 @@ def query(tx, req):
     global e
     for _ in range(5):
         try:
-            return e.query(tx, req)
+            return e.query(tx, req, partial=True)
         except OSError as ex:
             print("link lost:", ex, flush=True)
             e = connect()
@@ -46,12 +46,15 @@ for spec in sys.argv[2:]:
             if key in done:
                 continue
             r = query(tx, "22%04X" % did)
+            if r is None:          # adapter may still be recovering from a stalled long reply
+                r = query(tx, "22%04X" % did)
             done.add(key)
             if did % 32 == 31:
                 json.dump(sorted(done), open(out + ".done", "w"))
             if r and r[0] == 0x62:
-                found[f"{tx}:{did:04X}"] = r.hex()
-                print(tx, "%04X" % did, len(r), r.hex(" "), flush=True)
+                tot = getattr(r, "total", None)
+                found[f"{tx}:{did:04X}"] = r.hex() + (f"~trunc/{tot}" if tot else "")
+                print(tx, "%04X" % did, len(r), f"(truncated, ECU said {tot})" if tot else "", r.hex(" "), flush=True)
                 json.dump(found, open(out, "w"), indent=1)
             else:
                 nrc[(tx, r.hex() if r else "none")] += 1

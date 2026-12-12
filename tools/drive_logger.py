@@ -18,7 +18,7 @@ out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "logs", time.strf
 
 STD = ["010C", "010D", "0105", "0104", "0111", "010B", "010F", "0110", "012F", "015B", "015E",
        "0142", "0146", "0149", "019A", "015C", "0133", "010E", "0143", "0144", "0145", "0147", "014C"]
-FAST = [("7DF", "010C"), ("7DF", "010D"), ("7E4", "220101"), ("7E1", "2201A0")]  # 01A0: engine+motor rpm
+FAST = [("7DF", "010C"), ("7DF", "010D"), ("7E4", "220101"), ("7E1", "2201A0"), ("7DF", "0149")]  # 01A0: engine+motor rpm
 
 scan = os.path.join(here, "scan_static.json")
 dids = []
@@ -28,7 +28,16 @@ if os.path.exists(scan):
         if tx == "7E0" and did != "E02A":
             continue  # E042..E0D4 answer 7F2222 while engine runs
         dids.append((tx, "22" + did))
-slow = [("7DF", p) for p in STD] + dids
+# found via OBDb references / Car Scanner capture / READY rescan (scan_e0c1.json, may hold truncated replies)
+EXTRA = [("7E2", "22E003"), ("7E2", "22E004"), ("7E7", "22C101"), ("7E7", "22C102"), ("7E7", "22C103"),
+         ("7E3", "22E002"), ("7E0", "22E001"), ("7E0", "22E002"), ("7E0", "22E00A"), ("7E0", "22E00D")]
+scan2 = os.path.join(here, "scan_e0c1.json")
+if os.path.exists(scan2):
+    for k in json.load(open(scan2)):
+        tx, did = k.split(":")
+        if (tx, "22" + did) not in EXTRA and (tx, "22" + did) not in dids:
+            EXTRA.append((tx, "22" + did))
+slow = [("7DF", p) for p in STD] + dids + EXTRA
 
 
 def connect():
@@ -58,7 +67,7 @@ def ask(e, tx, req):
                 if r:
                     break
         return r
-    return e.query(tx, req)
+    return e.query(tx, req, partial=True)
 
 
 e = connect()
@@ -78,7 +87,10 @@ try:
                 e = connect()
                 continue
             if r:
-                f.write(json.dumps({"t": round(time.time(), 3), "tx": tx, "req": req, "hex": r.hex()}) + "\n")
+                rec = {"t": round(time.time(), 3), "tx": tx, "req": req, "hex": r.hex()}
+                if getattr(r, "total", None):
+                    rec["total"] = r.total  # adapter truncated the reply
+                f.write(json.dumps(rec) + "\n")
                 n += 1
         if i % 40 == 0:
             print(f"{time.time() - t0:.0f}s  {n} records", flush=True)
