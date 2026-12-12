@@ -80,6 +80,8 @@ def parse_isotp(lines, rx, partial=False):
     """Parse ATH1/ATS0 output lines like '7EC1026620101...' into the ISO-TP payload from `rx`."""
     frames = [bytes.fromhex(l[3:]) for l in lines
               if re.fullmatch(r"[0-9A-F]{3}([0-9A-F]{2})+", l) and l[:3] == rx]
+    # drop "responsePending" (7F xx 78) single frames: the real answer follows
+    frames = [f for f in frames if not (f[0] >> 4 == 0 and len(f) >= 4 and f[1] == 0x7F and f[3] == 0x78)]
     if not frames:
         return None
     pci = frames[0][0] >> 4
