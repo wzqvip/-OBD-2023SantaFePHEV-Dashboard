@@ -12,7 +12,7 @@ dashboard needs, and serves them over HTTP/WebSocket for any client
 Start:  PYTHONPATH=/data/openpilot /usr/local/venv/bin/python /data/obd_bridge/bridge.py [port=8765]
 It never sends anything on the CAN bus.
 """
-import asyncio, json, sys, time, collections
+import asyncio, json, sys, time, collections, threading
 import cereal.messaging as messaging
 from opendbc.can.dbc import DBC
 from aiohttp import web
@@ -75,8 +75,13 @@ class Bridge:
         self.can_t = {}                     # alias -> last update time
         self.clients = set()
 
+    def sm_thread(self):
+        # SubMaster must be serviced continuously: calling update(0) only at 10 Hz
+        # starves the 100 Hz carState socket (stale/empty data). Tight loop here.
+        while True:
+            self.sm.update(20)
+
     def poll(self):
-        self.sm.update(0)
         now = time.time()
         for m in messaging.drain_sock(self.can_sock):
             for c in m.can:
@@ -142,6 +147,7 @@ class Bridge:
 
 
 B = Bridge()
+threading.Thread(target=B.sm_thread, daemon=True).start()
 
 
 async def loop_task(app):

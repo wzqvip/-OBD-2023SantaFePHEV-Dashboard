@@ -78,3 +78,16 @@ Plan instead (Santa Fe PHEV = TMED: motor sits between engine clutch and 6AT inp
 * **Motor RPM ≈ transmission input speed** → TCM 7E1 01A0/01A1 (Car Scanner's "torque converter speed"); verify on the drive.
 * **Motor power ≈ HV battery power** (BMS V × I) minus ~0.3–5 kW aux/A-C; good enough for a gauge.
 * **Engine RPM** from 010C; engine running = 010C > 0.
+
+## 2026-12-12 READY / engine-on findings
+
+- Address sweep 0x700-0x7FF with car READY + engine running: still only 7E0-7E7 answer.
+  ABS / TPMS / BCM are not reachable through the OBD port with 11-bit physical addressing → keep TPMS/wheel speeds from CAN (comma).
+- 7E0 E042..E0D4 records answer `7F 22 22` (conditionsNotCorrect) while the engine runs: engine-off only (freeze/learning data?). E02A still readable.
+- **TCM 7E1 2201A0** (b[n] indexed from the 0x62 byte), correlated against 010C over 150 s of slow driving (logs/corr_idle_engine.jsonl):
+  - b[7..8] u16 /4 = **engine RPM** (corr 0.98, 0 when engine off)
+  - b[12..13] u16 /4 ≈ b[31..32] /4 = **input-shaft speed = motor RPM** (≈1400 rpm in EV at ~16-20 km/h; equals engine RPM when engine clutch closed)
+  - b[14..15] /4: another shaft speed, ratio to b[12] changes with b[17] (3/5/7 → gear-related; to confirm)
+  - b[16]: slowly rising 79→83 → temperature candidate (ATF?), offset TBD
+- **7E6 2201A0** b[7..8] /4 = engine RPM too (corr 0.99).
+- BMS 220101 with engine generating: current b[13..14] down to -112 A (charging), voltage 357-373 V.
