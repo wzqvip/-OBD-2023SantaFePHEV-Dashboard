@@ -1,0 +1,6 @@
+tools/logs/
+tools/sniff_log.txt
+tools/*.done
+tools/scan_addrs.txt
+__pycache__/
+*.pyc

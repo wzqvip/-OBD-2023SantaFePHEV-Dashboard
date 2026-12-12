@@ -1,0 +1,53 @@
+# Santa Fe PHEV (TM PE 2023) – PID notes
+
+Sources: direct reads with `tools/elm.py` (2026-12-12) and Car Scanner CSV logs
+(2026-12-03, 2026-12-12). Byte index `b[n]` counts from the `62` response byte.
+
+## BMS – request 7E4, response 7EC
+
+### 220101 (62 bytes)
+| bytes | meaning | formula | verified |
+|---|---|---|---|
+| b[7] | SOC BMS | /2 % | yes (matches OBD 015B) |
+| b[8..9] | available charge power | /100 kW | Car Scanner 106 hp ≈ 79 kW? check |
+| b[10..11] | available discharge power | /100 kW | check |
+| b[13..14] | battery current | signed /10 A | plausible |
+| b[15..16] | pack voltage | /10 V | yes (358 V, Car Scanner 372 V when charged more) |
+| b[17] / b[18] | max / min module temp | °C signed | likely |
+| b[19..22] | module temps B01–B04 | °C signed | Car Scanner shows 4 modules |
+| b[26] / b[27] | max cell voltage / cell no. | ×0.02 V | yes |
+| b[28] / b[29] | min cell voltage / cell no. | ×0.02 V | yes |
+| b[32] | 12 V aux voltage | /10 V | plausible (13.6 V) |
+| b[33..36] | cumulative charge current | /10 Ah | yes (≈6146–6341) |
+| b[37..40] | cumulative discharge current | /10 Ah | yes |
+| b[41..44] | cumulative energy charged | /10 kWh | yes (2195 → 2265) |
+| b[45..48] | cumulative energy discharged | /10 kWh | yes |
+| b[49..52] | operating time | s | yes (≈3758–3837 h) |
+
+### 220102 / 220103 / 220104
+Cell voltages 1–32, 33–64, 65–96: b[7..38] ×0.02 V. 96 cells in total.
+
+### 220105
+| bytes | meaning | formula |
+|---|---|---|
+| b[28..29] | SOH | /10 % (0x03E8 = 100.0) |
+| b[34] | SOC display | /2 % (matches Car Scanner 57.5 %) |
+
+### 220111
+| b[18..19] | accumulated normal (AC) charging energy | kWh (0x0691 = 1681, matches) |
+| b[11] | number of standard charges? | (0xFF = 255, matches) |
+
+### Not yet located
+Remaining energy (Wh), cell deviation, fan duty, WCS / PRA / coolant temps
+(probably 220106 / 220107), motor RPM, HCU power, TPMS, TCM gear / ATF temp,
+ABS wheel speeds.
+
+## Standard OBD (7DF broadcast, ECM 7E8)
+010C RPM, 010D speed, 0105 coolant, 012F fuel %, 015B hybrid SOC,
+019A hybrid battery V / A, 0142 module voltage, 0146 ambient, 015E fuel rate (NO DATA when engine off).
+
+## Car Scanner profile observations
+* No motor RPM / motor power, no TPMS, no fuel-flow L/h beyond standard OBD.
+* [VMCU] 12 V values are garbage (SoC 128 %, temp 15060 °C) – wrong formulas for this car.
+* "CALC … 58/72/77 kWh" and DC fast charge estimates are EV-template leftovers.
+* Usable: BMS (above), [TCM] gear / ATF temp / selector, [ABS] 4 wheel speeds, misfires.
