@@ -51,3 +51,20 @@ ABS wheel speeds.
 * [VMCU] 12 V values are garbage (SoC 128 %, temp 15060 °C) – wrong formulas for this car.
 * "CALC … 58/72/77 kWh" and DC fast charge estimates are EV-template leftovers.
 * Usable: BMS (above), [TCM] gear / ATF temp / selector, [ABS] 4 wheel speeds, misfires.
+
+## Static UDS scan (2026-12-12, car ON, parked) – `tools/scan_static.json`
+Ranges scanned on 7E0–7E7: 0100-02FF, E000-E0FF, B000-B0FF, C000-C0FF (7E4: 0100-02FF, E000-E0FF).
+Only 11-bit ECUs 7E0–7E7 answer at all (address sweep 700–7FF, 29-bit and 250k tried).
+
+| ECU | id (F190 / guess) | readable DIDs |
+|---|---|---|
+| 7E0 | ECM (returns VIN) | E02A; E042-E054, E062-E074, E082-E094, E0A2-E0B4, E0C2-E0D4 – 5 blocks × 19 records of 77 bytes, look like stored snapshot/trip buffers |
+| 7E1 | TCM "PSBG2333" | 01A0 (41 B), 01A1 (36 B) – gear / ATF temp candidates |
+| 7E2 | HCU | none in these ranges (all 7F 22 31) – extended scan running |
+| 7E3 | MCU | none in these ranges – extended scan running |
+| 7E4 | BMS "TMPHEV-BMS" | 0101-0108, 010A-010C, 0111, 0114, 0130-0134 |
+| 7E5 | OBC / VCU? | 0200-0204 |
+| 7E6 | ? (HSG / engine 2?) | 01A0 (39 B, similar layout to TCM 01A0) |
+| 7E7 | ? | none |
+
+Next: diff these against the drive log to find motor / engine / gear fields.
