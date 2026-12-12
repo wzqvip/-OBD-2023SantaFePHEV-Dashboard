@@ -4,6 +4,10 @@
 #   host: $COMMA_HOST or 10.240.4.171 (phone hotspot); home WiFi was 192.168.3.105
 # Not autostarted: rerun after every comma reboot.
 set -e
+# DISABLED 2026-12-12: running bridge.py on the comma caused continuous openpilot
+# "commIssue" (services invalid/not alive) and openpilot could not engage; errors
+# stopped as soon as the bridge was killed. Do not deploy until redesigned.
+[ "$FORCE_UNSAFE" = 1 ] || { echo "bridge deploy disabled (breaks openpilot), see comment"; exit 1; }
 HOST=${1:-${COMMA_HOST:-10.240.4.171}}
 PORT=${2:-8765}
 DIR=$(cd "$(dirname "$0")" && pwd)
