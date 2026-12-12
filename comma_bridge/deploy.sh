@@ -1,13 +1,19 @@
 #!/usr/bin/env bash
 # Copy bridge.py to the comma device and (re)start it. Read-only: never sends on CAN.
-# Usage: comma_bridge/deploy.sh [host=192.168.3.105] [port=8765]
+# Usage: comma_bridge/deploy.sh [host] [port=8765]
+#   host: $COMMA_HOST or 10.240.4.171 (phone hotspot); home WiFi was 192.168.3.105
+# Not autostarted: rerun after every comma reboot.
 set -e
-HOST=${1:-192.168.3.105}
+HOST=${1:-${COMMA_HOST:-10.240.4.171}}
 PORT=${2:-8765}
 DIR=$(cd "$(dirname "$0")" && pwd)
-ssh comma@"$HOST" 'mkdir -p /data/obd_bridge'
+ssh -o StrictHostKeyChecking=accept-new comma@"$HOST" 'mkdir -p /data/obd_bridge'
 scp -q "$DIR/bridge.py" comma@"$HOST":/data/obd_bridge/bridge.py
-ssh comma@"$HOST" "pkill -f obd_bridge/bridge.py || true; cd /data/obd_bridge && \
-  (PYTHONPATH=/data/openpilot nohup /usr/local/venv/bin/python /data/obd_bridge/bridge.py $PORT > bridge.log 2>&1 &); \
-  sleep 5; tail -3 bridge.log"
+# Stop old copy in its own ssh call (the start command line would match the pattern too).
+ssh -n comma@"$HOST" 'pkill -f /data/obd_bridge/[b]ridge.py; sleep 1; true'
+# setsid -f + all fds redirected: survives ssh exit, ssh returns immediately
+ssh -n comma@"$HOST" "cd /data/obd_bridge && PYTHONPATH=/data/openpilot setsid -f \
+  /usr/local/venv/bin/python /data/obd_bridge/bridge.py $PORT > bridge.log 2>&1 < /dev/null"
+sleep 5
+ssh -n comma@"$HOST" "pgrep -af /data/obd_bridge/[b]ridge.py; tail -3 /data/obd_bridge/bridge.log"
 echo "state: http://$HOST:$PORT/state   ws: ws://$HOST:$PORT/ws   can: http://$HOST:$PORT/can"

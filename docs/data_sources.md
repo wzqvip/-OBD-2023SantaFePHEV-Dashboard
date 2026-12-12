@@ -8,7 +8,7 @@ use **CAN via comma4** only for what OBD can't give (ADAS, cruise, radar, body s
 | Source | Link | Notes |
 |---|---|---|
 | OBD | WiFi ELM327 `192.168.0.10:35000` | request/response, ~5–15 queries/s total. Only ECUs 7E0–7E7 answer; body modules (7A0 BCM, 7D1 ABS, TPMS …) do not respond (gateway). |
-| CAN | comma4 `192.168.3.105` (sunnypilot v2026.002.004, SSH user `comma`) | passive, full rate. Platform `HYUNDAI_SANTA_FE_PHEV_2022`, DBC `hyundai_can_generated`. openpilot already decodes much of it into cereal topics (`carState`, `radarState`, `selfdriveState`, `liveTracks`). |
+| CAN | comma4 `10.240.4.171` (phone hotspot; `192.168.3.105` on home WiFi) (sunnypilot v2026.002.004, SSH user `comma`) | passive, full rate. Platform `HYUNDAI_SANTA_FE_PHEV_2022`, DBC `hyundai_can_generated`. openpilot already decodes much of it into cereal topics (`carState`, `radarState`, `selfdriveState`, `liveTracks`). |
 
 Buses seen on comma: 0 = chassis/gateway CAN (no EMS/HCU/MCU frames), 1 = front radar (0x201–0x26F tracks),
 2 = camera (LKAS11, HDA, MFC), 128/130 = panda-forwarded copies.
