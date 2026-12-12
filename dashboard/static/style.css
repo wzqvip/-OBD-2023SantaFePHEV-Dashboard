@@ -1,6 +1,6 @@
 :root {
   --bg: #0b0f14; --panel: #121821; --line: #1f2a37; --text: #e6edf3; --dim: #7d8a99;
-  --blue: #3b9eff; --green: #2ecc71; --amber: #f5a623; --red: #ff4d4f; --teal: #19c3b4;
+  --blue: #3b9eff; --yellow: #f2d64b; --orange: #ff8a1f; --green: #2ecc71; --amber: #f5a623; --red: #ff4d4f; --teal: #19c3b4;
   --eco: rgba(46, 204, 113, .22); --warn: rgba(245, 166, 35, .10); --redz: rgba(255, 77, 79, .11);
 }
 * { box-sizing: border-box; }
@@ -40,6 +40,9 @@ footer { color: var(--dim); font-size: 11px; padding: 2px 12px 6px; }
 .bar .zones .eco { background: var(--eco); border-left: 1px dashed rgba(46,204,113,.6); border-right: 1px dashed rgba(46,204,113,.6); }
 .bar .zones .warn { background: var(--warn); }
 .bar .zones .red { background: var(--redz); }
+.bar .zones .low { background: rgba(59, 158, 255, .14); }
+.bar .zones .yellow { background: rgba(242, 214, 75, .12); }
+.bar .zones .orange { background: rgba(255, 138, 31, .16); }
 .bar .zones .tick { width: 1px; background: rgba(255,255,255,.12); }
 .bar .fill { position: absolute; top: 3px; bottom: 3px; left: 0; width: 0; background: var(--blue); border-radius: 3px; transition: width .35s, left .35s, background .3s; }
 .bar .zero { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--dim); }

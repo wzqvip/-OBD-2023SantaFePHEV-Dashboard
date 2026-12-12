@@ -5,7 +5,7 @@ const BARS = {
   "m-eng-rpm": { min: 0, max: 7000, ticks: 1000, marks: [6000],
     zones: [["red", 800, 1500], ["warn", 1500, 2000], ["eco", 2000, 2800], ["warn", 2800, 3800], ["red", 3800, 7000]] },
   "m-eng-load": { min: 0, max: 100, ticks: 10,
-    zones: [["red", 0, 45], ["warn", 45, 70], ["eco", 70, 85], ["warn", 85, 90], ["red", 90, 100]] },
+    zones: [["low", 0, 45], ["yellow", 45, 70], ["eco", 70, 85], ["orange", 85, 90], ["red", 90, 100]] },
   "m-eng-kw": { min: 0, max: 140, ticks: 20, marks: [132],
     zones: [["red", 0, 15], ["warn", 15, 30], ["eco", 30, 45], ["warn", 45, 65], ["red", 65, 140]] },
   "m-mot-rpm": { min: 0, max: 7000, ticks: 1000,
@@ -13,7 +13,7 @@ const BARS = {
   "m-mot-kw": { min: -70, max: 70, ticks: 10, center: true, marks: [35],
     zones: [["red", -70, -35], ["warn", -35, -25], ["eco", -25, -10], ["eco", 10, 35], ["warn", 35, 45], ["red", 45, 70]] },
 };
-const ZCOLOR = { eco: "var(--green)", warn: "var(--amber)", red: "var(--red)" };
+const ZCOLOR = { eco: "var(--green)", warn: "var(--amber)", red: "var(--red)", low: "var(--blue)", yellow: "var(--yellow)", orange: "var(--orange)" };
 const STALE_S = 6;
 
 const $ = (id) => document.getElementById(id);
@@ -153,7 +153,7 @@ function renderDrive() {
   put("t-cool", fmt(s.coolant_t), age("coolant_t") > slow, zone(s.coolant_t, [["warn", -50, 65], ["eco", 80, 106], ["red", 106, 200]]));
   put("t-atf", fmt(s.atf_temp), stTcm);
   put("t-iat", fmt(s.intake_t), age("intake_t") > slow);
-  put("t-batt", s.batt_tmax == null ? "--" : s.batt_tmax + "/" + s.batt_tmin, stBms,
+  put("t-batt", s.batt_tmax == null ? "--" : s.batt_tmin + "/" + s.batt_tmax, stBms,
       s.batt_tmax > 42 ? "z-red" : s.batt_tmin < 10 ? "z-warn" : s.batt_tmin >= 20 && s.batt_tmax <= 35 ? "z-eco" : null);
   put("t-inlet", fmt(s.batt_inlet_t), age("batt_inlet_t") > slow);
   put("t-cat", fmt(s.cat_t), age("cat_t") > slow);
@@ -175,7 +175,7 @@ function renderBattery() {
   put("b-cmin", fmt(s.cell_min_v, 2), st);
   $("b-cminn").textContent = s.cell_min_no != null ? "#" + s.cell_min_no + "  V" : "V";
   put("b-delta", fmt(m.cell_delta_mv), st);
-  put("b-t", s.batt_tmax == null ? "--" : s.batt_tmax + " / " + s.batt_tmin, st);
+  put("b-t", s.batt_tmax == null ? "--" : s.batt_tmin + " / " + s.batt_tmax, st);
   $("b-mods").textContent = s.batt_mod_t ? "模块 " + s.batt_mod_t.join(" / ") + " °C" : "°C";
   put("b-inlet", fmt(s.batt_inlet_t));
   put("b-aux", fmt(s.aux_v, 1), st);
@@ -217,7 +217,7 @@ function renderVehicle() {
     ["冷却液", fmt(s.coolant_t), "°C"], ["变速箱油*", fmt(s.atf_temp), "°C"],
     ["进气", fmt(s.intake_t), "°C"], ["环境", fmt(s.ambient_t), "°C"],
     ["催化器", fmt(s.cat_t), "°C"], ["电池进风", fmt(s.batt_inlet_t), "°C"],
-    ["电池最高", fmt(s.batt_tmax), "°C"], ["电池最低", fmt(s.batt_tmin), "°C"],
+    ["电池最低", fmt(s.batt_tmin), "°C"], ["电池最高", fmt(s.batt_tmax), "°C"],
   ]);
   for (const w of ["fl", "fr", "rl", "rr"]) $("w-" + w).textContent = fmt(s["wheel_" + w]);
   kvs($("veh-misc"), [
