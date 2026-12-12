@@ -15,7 +15,7 @@ def connect():
         try:
             e = ELM()
             e.init()
-            e.cmd("ATST32")  # ~200 ms timeout for silent DIDs
+            e.cmd("ATST" + os.environ.get("SCAN_ATST", "32"))  # default ~200 ms; slow ECUs (7E2) need ~96+
             return e
         except OSError as ex:
             print("connect failed:", ex, "- retry in 5 s", flush=True)

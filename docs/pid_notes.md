@@ -91,3 +91,24 @@ Plan instead (Santa Fe PHEV = TMED: motor sits between engine clutch and 6AT inp
   - b[16]: slowly rising 79→83 → temperature candidate (ATF?), offset TBD
 - **7E6 2201A0** b[7..8] /4 = engine RPM too (corr 0.99).
 - BMS 220101 with engine generating: current b[13..14] down to -112 A (charging), voltage 357-373 V.
+
+## Brake blending (regen vs hydraulic) — drive 2026-12-12 17:42-18:02 UTC
+
+Sources: comma rlog segments 64-85, extracted offline from the files (no msgq), giving `ESP12.CYL_PRES` (master-cylinder pressure, bar),
+`AHB1.CR_Ahb_StDep_mm` (pedal stroke from the active hydraulic booster) and `E_EMS11.Brake_Pedal_Pos`, plus carState aEgo/vEgo.
+These were merged with the OBD BMS 220101 power. Scripts: `tools/brake_blend.py`, `tools/regen_analysis.py` (OBD-only estimate).
+Brake decel is -aEgo minus the modelled drag (m=2150 kg, CdA 0.95, Crr 0.012); regen at the wheel = battery charge kW / 0.85.
+
+| brake decel | samples with pressure >1 bar | mean pressure | regen share |
+|---|---|---|---|
+| 0.05-0.10 g | 30% | 1.2 bar | ~65% |
+| 0.10-0.15 g | 13% | 0.7 bar | ~73% |
+| 0.15-0.20 g | 50% | 5.5 bar | ~60% |
+| 0.20-0.25 g | 89% | 13.5 bar | ~33% |
+| >0.25 g | 98-100% | 11-16 bar | ~43% |
+
+- Normal braking up to **~0.15 g is regen-only**: the AHB holds hydraulic pressure at about 0.
+- **Hydraulic blending starts around 0.15-0.2 g**, or at a pedal stroke of about 25-30 mm. Above 30 mm stroke the mean pressure is 14 bar.
+- The regen ceiling seen during braking was **~34 kW battery-side (~43 kW at the wheel)**, at 40-60 km/h. Regen-only decel was smaller at high speed: 0.07-0.09 g above 60 km/h, because the power limit applies.
+- Below ~10 km/h hydraulic takes over: regen fades, and pressure holds the car at the end of a stop.
+- Caveats: OBD BMS power is only sampled every ~2 s and interpolated, and road grade is ignored.

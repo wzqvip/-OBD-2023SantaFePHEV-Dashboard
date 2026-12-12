@@ -18,13 +18,15 @@ out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "logs", time.strf
 
 STD = ["010C", "010D", "0105", "0104", "0111", "010B", "010F", "0110", "012F", "015B", "015E",
        "0142", "0146", "0149", "019A", "015C", "0133", "010E", "0143", "0144", "0145", "0147", "014C"]
-FAST = [("7DF", "010C"), ("7DF", "010D"), ("7E4", "220101")]
+FAST = [("7DF", "010C"), ("7DF", "010D"), ("7E4", "220101"), ("7E1", "2201A0")]  # 01A0: engine+motor rpm
 
 scan = os.path.join(here, "scan_static.json")
 dids = []
 if os.path.exists(scan):
     for k in json.load(open(scan)):
         tx, did = k.split(":")
+        if tx == "7E0" and did != "E02A":
+            continue  # E042..E0D4 answer 7F2222 while engine runs
         dids.append((tx, "22" + did))
 slow = [("7DF", p) for p in STD] + dids
 
