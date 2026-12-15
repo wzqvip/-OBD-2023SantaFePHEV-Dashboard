@@ -7,3 +7,6 @@ __pycache__/
 
 # head unit raw dumps (serials, MACs, IPs)
 headunit/raw/
+
+# third-party firmware / store packages (redistributables, ~25 MB) — keep local only
+headunit/packages/
